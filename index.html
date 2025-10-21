@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zahir Global Chat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8B5FBF;
+            --primary-dark: #7B4BB7;
+            --primary-light: #9C75CF;
+            --secondary: #C445F4;
+            --accent: #E879F9;
+            --dark: #1E1B2E;
+            --light: #F8FAFC;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #2D1B69 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 40px;
+            color: var(--accent);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-light);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 95, 191, 0.4);
+        }
+
+        .lobby-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .lobby-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .admin-badge {
+            background: var(--warning);
+            color: var(--dark);
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--error);
+        }
+
+        .lobby-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .create-room-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .create-room-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .room-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .room-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .room-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .room-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .room-meta {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+
+        .delete-room-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--error);
+            border: none;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+        }
+
+        .room-card:hover .delete-room-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 100vh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .room-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .room-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .room-action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .room-action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .clear-chat-btn {
+            background: var(--warning);
+        }
+
+        .clear-chat-btn:hover {
+            background: #e67e22;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .message.own {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .message.other {
+            align-self: flex-start;
+            border: 2px solid;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .user-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .message-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 10px;
+            opacity: 0.6;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* Kullanıcı renkleri */
+        .user-color-1 { border-color: #FF6B6B; background: rgba(255, 107, 107, 0.15); }
+        .user-color-2 { border-color: #4ECDC4; background: rgba(78, 205, 196, 0.15); }
+        .user-color-3 { border-color: #45B7D1; background: rgba(69, 183, 209, 0.15); }
+        .user-color-4 { border-color: #96CEB4; background: rgba(150, 206, 180, 0.15); }
+        .user-color-5 { border-color: #FFEAA7; background: rgba(255, 234, 167, 0.15); }
+        .user-color-6 { border-color: #DDA0DD; background: rgba(221, 160, 221, 0.15); }
+        .user-color-7 { border-color: #98D8C8; background: rgba(152, 216, 200, 0.15); }
+        .user-color-8 { border-color: #F7DC6F; background: rgba(247, 220, 111, 0.15); }
+
+        /* Logo renkleri */
+        .logo-color-1 { background: #FF6B6B; }
+        .logo-color-2 { background: #4ECDC4; }
+        .logo-color-3 { background: #45B7D1; }
+        .logo-color-4 { background: #96CEB4; }
+        .logo-color-5 { background: #FFEAA7; color: #333; }
+        .logo-color-6 { background: #DDA0DD; }
+        .logo-color-7 { background: #98D8C8; }
+        .logo-color-8 { background: #F7DC6F; color: #333; }
+
+        .chat-input-container {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .message-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input-wrapper input {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .send-btn {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            padding: 12px 25px;
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .no-rooms {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+        }
+</style>
+  </head>
+  <body>
+    <!-- Giriş Ekranı -->
+    <div id="loginScreen" class="screen active">
+	  <div class="auth-container">
+		<div class="auth-header">
+		  <div class="logo">
+			<i class="fas fa-comments"></i>
+			<h1>Zahir Chat</h1>
+		  </div>
+		  <p>Kendi Odanı Oluştur, Sohbet Et</p>
+		</div>
+
+		<div class="auth-tabs">
+		  <button class="tab-btn active" onclick="showTab('login')">Giriş Yap</button>
+		  <button class="tab-btn" onclick="showTab('register')">Kayıt Ol</button>
+		</div>
+
+		<div id="loginForm" class="auth-form active">
+		  <div class="input-group">
+			<i class="fas fa-user"></i>
+			<input type="text" id="loginUsername" placeholder="Kullanıcı adı">
+		  </div>
+		  <div class="input-group">
+			<i class="fas fa-lock"></i>
+			<input type="password" id="loginPassword" placeholder="Şifre">
+		  </div>
+		  <button class="auth-btn" onclick="login()">
+			<i class="fas fa-sign-in-alt"></i>
+			Giriş Yap
+		  </button>
+		</div>
+
+		<div id="registerForm" class="auth-form">
+		  <div class="input-group">
+			<i class="fas fa-user"></i>
+			<input type="text" id="regUsername" placeholder="Kullanıcı adı">
+		  </div>
+		  <div class="input-group">
+			<i class="fas fa-lock"></i>
+			<input type="password" id="regPassword" placeholder="Şifre">
+		  </div>
+		  <button class="auth-btn" onclick="register()">
+			<i class="fas fa-user-plus"></i>
+			Hesap Oluştur
+		  </button>
+		</div>
+	  </div>
+    </div>
+
+    <!-- Oda Listesi -->
+    <div id="lobbyScreen" class="screen">
+	  <div class="lobby-container">
+		<div class="lobby-header">
+		  <div class="user-info">
+			<div class="user-avatar">
+			  <i class="fas fa-user"></i>
+			</div>
+			<div>
+			  <h3 id="welcomeUser">Kullanıcı</h3>
+			  <span>Çevrimiçi</span>
+			</div>
+		  </div>
+		  <button class="logout-btn" onclick="logout()">
+			<i class="fas fa-sign-out-alt"></i>
+		  </button>
+		</div>
+
+		<div class="lobby-actions">
+		  <button class="create-room-btn" onclick="showCreateModal()">
+			<i class="fas fa-plus"></i>
+			Oda Oluştur
+		  </button>
+		</div>
+
+		<div class="rooms-section">
+		  <h4>Aktif Odalar</h4>
+		  <div class="rooms-grid" id="roomsList">
+			<!-- Odalar buraya gelecek -->
+		  </div>
+		</div>
+	  </div>
+    </div>
+
+    <!-- Sohbet Ekranı -->
+    <div id="chatScreen" class="screen">
+	  <div class="chat-container">
+		<div class="chat-header">
+		  <div class="room-info">
+			<button class="back-btn" onclick="leaveRoom()">
+			  <i class="fas fa-arrow-left"></i>
+			</button>
+			<div>
+			  <h3 id="roomName">Oda İsmi</h3>
+			  <span id="roomMembers">0 üye</span>
+			</div>
+		  </div>
+		  <div class="room-actions">
+			<button class="room-action-btn clear-chat-btn" id="clearChatBtn" onclick="clearChat()" title="Sohbeti Temizle" style="display: none;">
+			  <i class="fas fa-broom"></i>
+			</button>
+		  </div>
+		</div>
+
+		<div class="chat-messages" id="chatMessages">
+		  <!-- Mesajlar buraya gelecek -->
+		</div>
+
+		<div class="chat-input-container">
+		  <div class="message-input-wrapper">
+			<input type="text" id="messageInput" placeholder="Mesajınızı yazın..." onkeypress="handleKeyPress(event)">
+			<button class="send-btn" onclick="sendMessage()">
+			  <i class="fas fa-paper-plane"></i>
+			</button>
+		  </div>
+		</div>
+	  </div>
+    </div>
+
+    <!-- Oda Oluşturma Modal -->
+    <div id="createRoomModal" class="modal">
+	  <div class="modal-content">
+		<div class="modal-header">
+		  <h3>Yeni Oda Oluştur</h3>
+		  <button class="close-modal" onclick="hideCreateModal()">
+			<i class="fas fa-times"></i>
+		  </button>
+		</div>
+		<div class="modal-body">
+		  <div class="input-group">
+			<input type="text" id="roomNameInput" placeholder="Oda ismi">
+		  </div>
+		  <div class="input-group">
+			<input type="text" id="roomDescInput" placeholder="Oda açıklaması">
+		  </div>
+		</div>
+		<div class="modal-footer">
+		  <button class="btn-secondary" onclick="hideCreateModal()">İptal</button>
+		  <button class="btn-primary" onclick="createRoom()">Oluştur</button>
+		</div>
+	  </div>
+    </div>
+
+<script>
+        // Admin kullanıcısı
+        const ADMIN_USERNAME = 'Yetkili1';
+        const ADMIN_PASSWORD = 'sananela';
+
+        // Temiz data yapısı
+        let currentUser = null;
+        let currentRoom = null;
+        let users = JSON.parse(localStorage.getItem('chatUsers') || '{}');
+        let rooms = JSON.parse(localStorage.getItem('chatRooms') || '[]');
+        let messages = JSON.parse(localStorage.getItem('chatMessages') || '{}');
+        let userColors = JSON.parse(localStorage.getItem('userColors') || '{}');
+
+        // Renk paleti
+        const colorPalette = [1, 2, 3, 4, 5, 6, 7, 8];
+
+        // Kullanıcı rengi al
+        function getUserColor(username) {
+            if (!userColors[username]) {
+                // Rastgele renk ata
+                const usedColors = Object.values(userColors);
+                let availableColors = colorPalette.filter(color => !usedColors.includes(color));
+                if (availableColors.length === 0) {
+                    availableColors = colorPalette;
+                }
+                const randomColor = availableColors[Math.floor(Math.random() * availableColors.length)];
+                userColors[username] = randomColor;
+                localStorage.setItem('userColors', JSON.stringify(userColors));
+            }
+            return userColors[username];
+        }
+
+        // Kullanıcı logo harfi al (ilk harf)
+        function getUserLogo(username) {
+            return username.charAt(0).toUpperCase();
+        }
+
+        // Admin kullanıcısını kontrol et ve oluştur
+        if (!users[ADMIN_USERNAME]) {
+            users[ADMIN_USERNAME] = {
+                password: ADMIN_PASSWORD,
+                email: 'admin@zahirchat.com',
+                createdAt: new Date().toISOString(),
+                isAdmin: true
+            };
+            localStorage.setItem('chatUsers', JSON.stringify(users));
+        }
+
+        // Tab değiştirme
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+            
+            if (tabName === 'login') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        // Giriş yap
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                alert('Kullanıcı adı ve şifre gerekli!');
+                return;
+            }
+
+            // Admin kontrolü
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                currentUser = username;
+                document.getElementById('welcomeUser').innerHTML = username + '<span class="admin-badge">ADMİN</span>';
+                showScreen('lobbyScreen');
+                loadRooms();
+                return;
+            }
+
+            // Normal kullanıcı kontrolü
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                document.getElementById('welcomeUser').textContent = username;
+                showScreen('lobbyScreen');
+                loadRooms();
+            } else {
+                alert('Hatalı kullanıcı adı veya şifre!');
+            }
+        }
+
+        // Kayıt ol
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !password) {
+                alert('Kullanıcı adı ve şifre gerekli!');
+                return;
+            }
+
+            // Admin kullanıcı adını engelle
+            if (username === ADMIN_USERNAME) {
+                alert('Bu kullanıcı adı alınamaz!');
+                return;
+            }
+
+            if (users[username]) {
+                alert('Bu kullanıcı adı zaten alınmış!');
+                return;
+            }
+
+            if (password.length < 4) {
+                alert('Şifre en az 4 karakter olmalı!');
+                return;
+            }
+
+            users[username] = {
+                password: password,
+                email: '',
+                createdAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('chatUsers', JSON.stringify(users));
+            
+            alert('Hesap oluşturuldu! Giriş yapabilirsin.');
+            showTab('login');
+            
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+        }
+
+        // Çıkış yap
+        function logout() {
+            currentUser = null;
+            currentRoom = null;
+            showScreen('loginScreen');
+        }
+
+        // Ekran değiştirme
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Oda oluşturma modal
+        function showCreateModal() {
+            document.getElementById('createRoomModal').classList.add('active');
+        }
+
+        function hideCreateModal() {
+            document.getElementById('createRoomModal').classList.remove('active');
+        }
+
+        // Oda oluştur
+        function createRoom() {
+            const name = document.getElementById('roomNameInput').value.trim();
+            const desc = document.getElementById('roomDescInput').value.trim();
+            
+            if (!name) {
+                alert('Oda ismi gerekli!');
+                return;
+            }
+
+            const room = {
+                id: Date.now().toString(),
+                name: name,
+                description: desc || 'Açıklama yok',
+                creator: currentUser,
+                members: [currentUser],
+                createdAt: new Date().toISOString()
+            };
+
+            rooms.push(room);
+            messages[room.id] = [];
+            localStorage.setItem('chatRooms', JSON.stringify(rooms));
+            localStorage.setItem('chatMessages', JSON.stringify(messages));
+            
+            hideCreateModal();
+            loadRooms();
+            
+            document.getElementById('roomNameInput').value = '';
+            document.getElementById('roomDescInput').value = '';
+        }
+
+        // Oda sil
+        function deleteRoom(roomId, event) {
+            event.stopPropagation(); // Odaya tıklamayı engelle
+            
+            if (!confirm('Bu odayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                return;
+            }
+
+            // Sadece admin oda silebilir
+            if (currentUser !== ADMIN_USERNAME) {
+                alert('Sadece yönetici odaları silebilir!');
+                return;
+            }
+
+            // Odayı sil
+            rooms = rooms.filter(room => room.id !== roomId);
+            
+            // Odanın mesajlarını sil
+            delete messages[roomId];
+            
+            localStorage.setItem('chatRooms', JSON.stringify(rooms));
+            localStorage.setItem('chatMessages', JSON.stringify(messages));
+            
+            loadRooms();
+            alert('Oda başarıyla silindi!');
+        }
+
+        // Sohbeti temizle
+        function clearChat() {
+            if (!currentRoom) return;
+
+            // Sadece odayı kuran kişi temizleyebilir
+            if (currentRoom.creator !== currentUser && currentUser !== ADMIN_USERNAME) {
+                alert('Sadece oda sahibi sohbeti temizleyebilir!');
+                return;
+            }
+
+            if (!confirm('Tüm mesajları silmek istediğinizden emin misiniz?')) {
+                return;
+            }
+
+            // Mesajları temizle
+            messages[currentRoom.id] = [];
+            localStorage.setItem('chatMessages', JSON.stringify(messages));
+            
+            loadMessages();
+            alert('Sohbet temizlendi!');
+        }
+
+        // Odaları yükle
+        function loadRooms() {
+            const roomsList = document.getElementById('roomsList');
+            roomsList.innerHTML = '';
+
+            if (rooms.length === 0) {
+                roomsList.innerHTML = '<div class="no-rooms">Henüz oda yok. İlk odayı sen oluştur!</div>';
+                return;
+            }
+
+            rooms.forEach(room => {
+                const roomCard = document.createElement('div');
+                roomCard.className = 'room-card';
+                roomCard.onclick = () => joinRoom(room.id);
+                
+                // Sadece admin için sil butonu göster
+                const deleteButton = currentUser === ADMIN_USERNAME ? 
+                    `<button class="delete-room-btn" onclick="deleteRoom('${room.id}', event)">
+                        <i class="fas fa-trash"></i>
+                    </button>` : '';
+                
+                roomCard.innerHTML = `
+                    ${deleteButton}
+                    <div class="room-name">${room.name}</div>
+                    <div class="room-desc">${room.description}</div>
+                    <div class="room-meta">
+                        <span>${room.members.length} üye</span>
+                        <span>${room.creator}</span>
+                    </div>
+                `;
+                
+                roomsList.appendChild(roomCard);
+            });
+        }
+
+        // Odaya katıl
+        function joinRoom(roomId) {
+            const room = rooms.find(r => r.id === roomId);
+            if (!room) return;
+
+            currentRoom = room;
+
+            if (!room.members.includes(currentUser)) {
+                room.members.push(currentUser);
+                localStorage.setItem('chatRooms', JSON.stringify(rooms));
+            }
+
+            document.getElementById('roomName').textContent = room.name;
+            document.getElementById('roomMembers').textContent = `${room.members.length} üye`;
+
+            // Sohbet temizleme butonunu göster/gizle
+            const clearChatBtn = document.getElementById('clearChatBtn');
+            clearChatBtn.style.display = (room.creator === currentUser || currentUser === ADMIN_USERNAME) ? 'block' : 'none';
+
+            showScreen('chatScreen');
+            loadMessages();
+        }
+
+        // Mesaj gönder
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentRoom) return;
+
+            const message = {
+                id: Date.now().toString(),
+                text: text,
+                sender: currentUser,
+                timestamp: new Date().toISOString(),
+                roomId: currentRoom.id
+            };
+
+            if (!messages[currentRoom.id]) {
+                messages[currentRoom.id] = [];
+            }
+
+            messages[currentRoom.id].push(message);
+            localStorage.setItem('chatMessages', JSON.stringify(messages));
+            
+            input.value = '';
+            loadMessages();
+        }
+
+        // Mesajları yükle
+        function loadMessages() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+
+            if (!currentRoom || !messages[currentRoom.id]) return;
+
+            messages[currentRoom.id].forEach(message => {
+                const messageDiv = document.createElement('div');
+                const isOwnMessage = message.sender === currentUser;
+                const userColor = getUserColor(message.sender);
+                const userLogo = getUserLogo(message.sender);
+                
+                messageDiv.className = `message ${isOwnMessage ? 'own' : 'other'} user-color-${userColor}`;
+                
+                const time = new Date(message.timestamp).toLocaleTimeString('tr-TR', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                messageDiv.innerHTML = `
+                    ${!isOwnMessage ? `
+                        <div class="message-header">
+                            <div class="user-logo logo-color-${userColor}">
+                                ${userLogo}
+                            </div>
+                            <div class="message-sender">${message.sender}</div>
+                        </div>
+                    ` : ''}
+                    <div class="message-content">${message.text}</div>
+                    <div class="message-time">${time}</div>
+                `;
+                
+                chatMessages.appendChild(messageDiv);
+            });
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Enter tuşu ile mesaj gönder
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Odadan ayrıl
+        function leaveRoom() {
+            if (currentRoom) {
+                currentRoom.members = currentRoom.members.filter(member => member !== currentUser);
+                localStorage.setItem('chatRooms', JSON.stringify(rooms));
+                currentRoom = null;
+            }
+            
+            showScreen('lobbyScreen');
+        }
+
+        // Sayfa yüklendiğinde
+        window.addEventListener('load', function() {
+            console.log('Chat uygulaması hazır!');
+            console.log('Admin kullanıcısı:', ADMIN_USERNAME);
+        });
+</script>
+  </body>
+</html>
