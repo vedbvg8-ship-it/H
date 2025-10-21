@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
-  <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zahir Global Chat</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
+    <style>
         * {
             margin: 0;
             padding: 0;
@@ -217,9 +217,10 @@
             display: flex;
             gap: 15px;
             margin-bottom: 25px;
+            flex-wrap: wrap;
         }
 
-        .create-room-btn {
+        .create-room-btn, .join-room-btn {
             padding: 15px 25px;
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
@@ -231,7 +232,7 @@
             white-space: nowrap;
         }
 
-        .create-room-btn:hover {
+        .create-room-btn:hover, .join-room-btn:hover {
             transform: translateY(-2px);
         }
 
@@ -260,6 +261,17 @@
             font-weight: 600;
             font-size: 16px;
             margin-bottom: 5px;
+        }
+
+        .room-code {
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: inline-block;
         }
 
         .room-desc {
@@ -566,162 +578,247 @@
             color: rgba(255, 255, 255, 0.6);
             font-size: 16px;
         }
-</style>
-  </head>
-  <body>
+
+        .room-code-display {
+            background: var(--success);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
     <!-- Giriş Ekranı -->
     <div id="loginScreen" class="screen active">
-	  <div class="auth-container">
-		<div class="auth-header">
-		  <div class="logo">
-			<i class="fas fa-comments"></i>
-			<h1>Zahir Chat</h1>
-		  </div>
-		  <p>Kendi Odanı Oluştur, Sohbet Et</p>
-		</div>
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-comments"></i>
+                    <h1>Zahir Chat</h1>
+                </div>
+                <p>Oda Kodu ile Giriş Yap</p>
+            </div>
 
-		<div class="auth-tabs">
-		  <button class="tab-btn active" onclick="showTab('login')">Giriş Yap</button>
-		  <button class="tab-btn" onclick="showTab('register')">Kayıt Ol</button>
-		</div>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Giriş Yap</button>
+                <button class="tab-btn" onclick="showTab('register')">Kayıt Ol</button>
+            </div>
 
-		<div id="loginForm" class="auth-form active">
-		  <div class="input-group">
-			<i class="fas fa-user"></i>
-			<input type="text" id="loginUsername" placeholder="Kullanıcı adı">
-		  </div>
-		  <div class="input-group">
-			<i class="fas fa-lock"></i>
-			<input type="password" id="loginPassword" placeholder="Şifre">
-		  </div>
-		  <button class="auth-btn" onclick="login()">
-			<i class="fas fa-sign-in-alt"></i>
-			Giriş Yap
-		  </button>
-		</div>
+            <div id="loginForm" class="auth-form active">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginUsername" placeholder="Kullanıcı adı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Şifre">
+                </div>
+                <button class="auth-btn" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Giriş Yap
+                </button>
+            </div>
 
-		<div id="registerForm" class="auth-form">
-		  <div class="input-group">
-			<i class="fas fa-user"></i>
-			<input type="text" id="regUsername" placeholder="Kullanıcı adı">
-		  </div>
-		  <div class="input-group">
-			<i class="fas fa-lock"></i>
-			<input type="password" id="regPassword" placeholder="Şifre">
-		  </div>
-		  <button class="auth-btn" onclick="register()">
-			<i class="fas fa-user-plus"></i>
-			Hesap Oluştur
-		  </button>
-		</div>
-	  </div>
+            <div id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regUsername" placeholder="Kullanıcı adı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Şifre">
+                </div>
+                <button class="auth-btn" onclick="register()">
+                    <i class="fas fa-user-plus"></i>
+                    Hesap Oluştur
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Oda Listesi -->
     <div id="lobbyScreen" class="screen">
-	  <div class="lobby-container">
-		<div class="lobby-header">
-		  <div class="user-info">
-			<div class="user-avatar">
-			  <i class="fas fa-user"></i>
-			</div>
-			<div>
-			  <h3 id="welcomeUser">Kullanıcı</h3>
-			  <span>Çevrimiçi</span>
-			</div>
-		  </div>
-		  <button class="logout-btn" onclick="logout()">
-			<i class="fas fa-sign-out-alt"></i>
-		  </button>
-		</div>
+        <div class="lobby-container">
+            <div class="lobby-header">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 id="welcomeUser">Kullanıcı</h3>
+                        <span>Çevrimiçi</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
 
-		<div class="lobby-actions">
-		  <button class="create-room-btn" onclick="showCreateModal()">
-			<i class="fas fa-plus"></i>
-			Oda Oluştur
-		  </button>
-		</div>
+            <div class="lobby-actions">
+                <button class="create-room-btn" onclick="showCreateModal()">
+                    <i class="fas fa-plus"></i>
+                    Oda Oluştur
+                </button>
+                <button class="join-room-btn" onclick="showJoinModal()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Odaya Katıl
+                </button>
+            </div>
 
-		<div class="rooms-section">
-		  <h4>Aktif Odalar</h4>
-		  <div class="rooms-grid" id="roomsList">
-			<!-- Odalar buraya gelecek -->
-		  </div>
-		</div>
-	  </div>
+            <div class="rooms-section">
+                <h4>Oluşturduğum Odalar</h4>
+                <div class="rooms-grid" id="roomsList">
+                    <!-- Odalar buraya gelecek -->
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Sohbet Ekranı -->
     <div id="chatScreen" class="screen">
-	  <div class="chat-container">
-		<div class="chat-header">
-		  <div class="room-info">
-			<button class="back-btn" onclick="leaveRoom()">
-			  <i class="fas fa-arrow-left"></i>
-			</button>
-			<div>
-			  <h3 id="roomName">Oda İsmi</h3>
-			  <span id="roomMembers">0 üye</span>
-			</div>
-		  </div>
-		  <div class="room-actions">
-			<button class="room-action-btn clear-chat-btn" id="clearChatBtn" onclick="clearChat()" title="Sohbeti Temizle" style="display: none;">
-			  <i class="fas fa-broom"></i>
-			</button>
-		  </div>
-		</div>
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="room-info">
+                    <button class="back-btn" onclick="leaveRoom()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h3 id="roomName">Oda İsmi</h3>
+                        <span id="roomMembers">0 üye</span>
+                    </div>
+                </div>
+                <div class="room-actions">
+                    <button class="room-action-btn" onclick="showRoomCode()" title="Oda Kodunu Göster">
+                        <i class="fas fa-key"></i>
+                    </button>
+                    <button class="room-action-btn clear-chat-btn" id="clearChatBtn" onclick="clearChat()" title="Sohbeti Temizle" style="display: none;">
+                        <i class="fas fa-broom"></i>
+                    </button>
+                </div>
+            </div>
 
-		<div class="chat-messages" id="chatMessages">
-		  <!-- Mesajlar buraya gelecek -->
-		</div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Mesajlar buraya gelecek -->
+            </div>
 
-		<div class="chat-input-container">
-		  <div class="message-input-wrapper">
-			<input type="text" id="messageInput" placeholder="Mesajınızı yazın..." onkeypress="handleKeyPress(event)">
-			<button class="send-btn" onclick="sendMessage()">
-			  <i class="fas fa-paper-plane"></i>
-			</button>
-		  </div>
-		</div>
-	  </div>
+            <div class="chat-input-container">
+                <div class="message-input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Mesajınızı yazın..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Oda Oluşturma Modal -->
     <div id="createRoomModal" class="modal">
-	  <div class="modal-content">
-		<div class="modal-header">
-		  <h3>Yeni Oda Oluştur</h3>
-		  <button class="close-modal" onclick="hideCreateModal()">
-			<i class="fas fa-times"></i>
-		  </button>
-		</div>
-		<div class="modal-body">
-		  <div class="input-group">
-			<input type="text" id="roomNameInput" placeholder="Oda ismi">
-		  </div>
-		  <div class="input-group">
-			<input type="text" id="roomDescInput" placeholder="Oda açıklaması">
-		  </div>
-		</div>
-		<div class="modal-footer">
-		  <button class="btn-secondary" onclick="hideCreateModal()">İptal</button>
-		  <button class="btn-primary" onclick="createRoom()">Oluştur</button>
-		</div>
-	  </div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yeni Oda Oluştur</h3>
+                <button class="close-modal" onclick="hideCreateModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <input type="text" id="roomNameInput" placeholder="Oda ismi">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="roomDescInput" placeholder="Oda açıklaması">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideCreateModal()">İptal</button>
+                <button class="btn-primary" onclick="createRoom()">Oluştur</button>
+            </div>
+        </div>
     </div>
 
-<script>
+    <!-- Odaya Katılma Modal -->
+    <div id="joinRoomModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Odaya Katıl</h3>
+                <button class="close-modal" onclick="hideJoinModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <input type="text" id="roomCodeInput" placeholder="Oda kodunu girin" maxlength="5">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideJoinModal()">İptal</button>
+                <button class="btn-primary" onclick="joinRoomByCode()">Katıl</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oda Kodu Göster Modal -->
+    <div id="roomCodeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Oda Kodu</h3>
+                <button class="close-modal" onclick="hideRoomCodeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="room-code-display" id="roomCodeDisplay">
+                    ABC12
+                </div>
+                <p style="text-align: center; color: rgba(255,255,255,0.7);">
+                    Bu kodu arkadaşlarınızla paylaşarak odanıza katılmalarını sağlayabilirsiniz.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="hideRoomCodeModal()">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
         // Admin kullanıcısı
         const ADMIN_USERNAME = 'Yetkili1';
         const ADMIN_PASSWORD = 'sananela';
 
         // Temiz data yapısı
-        let currentUser = null;
+        let currentUser = localStorage.getItem('currentUser');
         let currentRoom = null;
         let users = JSON.parse(localStorage.getItem('chatUsers') || '{}');
         let rooms = JSON.parse(localStorage.getItem('chatRooms') || '[]');
         let messages = JSON.parse(localStorage.getItem('chatMessages') || '{}');
         let userColors = JSON.parse(localStorage.getItem('userColors') || '{}');
+
+        // Sayfa yüklendiğinde otomatik giriş
+        window.addEventListener('load', function() {
+            if (currentUser) {
+                // Otomatik giriş yap
+                document.getElementById('welcomeUser').textContent = currentUser;
+                if (currentUser === ADMIN_USERNAME) {
+                    document.getElementById('welcomeUser').innerHTML = currentUser + '<span class="admin-badge">ADMİN</span>';
+                }
+                showScreen('lobbyScreen');
+                loadRooms();
+            }
+        });
+
+        // Rastgele oda kodu üret (5 haneli)
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 5; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
 
         // Renk paleti
         const colorPalette = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -729,7 +826,6 @@
         // Kullanıcı rengi al
         function getUserColor(username) {
             if (!userColors[username]) {
-                // Rastgele renk ata
                 const usedColors = Object.values(userColors);
                 let availableColors = colorPalette.filter(color => !usedColors.includes(color));
                 if (availableColors.length === 0) {
@@ -785,6 +881,7 @@
             // Admin kontrolü
             if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
                 currentUser = username;
+                localStorage.setItem('currentUser', username);
                 document.getElementById('welcomeUser').innerHTML = username + '<span class="admin-badge">ADMİN</span>';
                 showScreen('lobbyScreen');
                 loadRooms();
@@ -794,6 +891,7 @@
             // Normal kullanıcı kontrolü
             if (users[username] && users[username].password === password) {
                 currentUser = username;
+                localStorage.setItem('currentUser', username);
                 document.getElementById('welcomeUser').textContent = username;
                 showScreen('lobbyScreen');
                 loadRooms();
@@ -846,6 +944,7 @@
         // Çıkış yap
         function logout() {
             currentUser = null;
+            localStorage.removeItem('currentUser');
             currentRoom = null;
             showScreen('loginScreen');
         }
@@ -867,6 +966,26 @@
             document.getElementById('createRoomModal').classList.remove('active');
         }
 
+        // Odaya katılma modal
+        function showJoinModal() {
+            document.getElementById('joinRoomModal').classList.add('active');
+        }
+
+        function hideJoinModal() {
+            document.getElementById('joinRoomModal').classList.remove('active');
+        }
+
+        // Oda kodu göster modal
+        function showRoomCode() {
+            if (!currentRoom) return;
+            document.getElementById('roomCodeDisplay').textContent = currentRoom.code;
+            document.getElementById('roomCodeModal').classList.add('active');
+        }
+
+        function hideRoomCodeModal() {
+            document.getElementById('roomCodeModal').classList.remove('active');
+        }
+
         // Oda oluştur
         function createRoom() {
             const name = document.getElementById('roomNameInput').value.trim();
@@ -877,8 +996,11 @@
                 return;
             }
 
+            const roomCode = generateRoomCode();
+
             const room = {
                 id: Date.now().toString(),
+                code: roomCode,
                 name: name,
                 description: desc || 'Açıklama yok',
                 creator: currentUser,
@@ -896,26 +1018,44 @@
             
             document.getElementById('roomNameInput').value = '';
             document.getElementById('roomDescInput').value = '';
+
+            alert(`Oda oluşturuldu! Oda kodunuz: ${roomCode}`);
+        }
+
+        // Oda koduna göre katıl
+        function joinRoomByCode() {
+            const roomCode = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            
+            if (!roomCode) {
+                alert('Oda kodu gerekli!');
+                return;
+            }
+
+            const room = rooms.find(r => r.code === roomCode);
+            if (!room) {
+                alert('Geçersiz oda kodu!');
+                return;
+            }
+
+            hideJoinModal();
+            joinRoom(room.id);
+            document.getElementById('roomCodeInput').value = '';
         }
 
         // Oda sil
         function deleteRoom(roomId, event) {
-            event.stopPropagation(); // Odaya tıklamayı engelle
+            event.stopPropagation();
             
             if (!confirm('Bu odayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
                 return;
             }
 
-            // Sadece admin oda silebilir
             if (currentUser !== ADMIN_USERNAME) {
                 alert('Sadece yönetici odaları silebilir!');
                 return;
             }
 
-            // Odayı sil
             rooms = rooms.filter(room => room.id !== roomId);
-            
-            // Odanın mesajlarını sil
             delete messages[roomId];
             
             localStorage.setItem('chatRooms', JSON.stringify(rooms));
@@ -929,7 +1069,6 @@
         function clearChat() {
             if (!currentRoom) return;
 
-            // Sadece odayı kuran kişi temizleyebilir
             if (currentRoom.creator !== currentUser && currentUser !== ADMIN_USERNAME) {
                 alert('Sadece oda sahibi sohbeti temizleyebilir!');
                 return;
@@ -939,7 +1078,6 @@
                 return;
             }
 
-            // Mesajları temizle
             messages[currentRoom.id] = [];
             localStorage.setItem('chatMessages', JSON.stringify(messages));
             
@@ -947,29 +1085,31 @@
             alert('Sohbet temizlendi!');
         }
 
-        // Odaları yükle
+        // Odaları yükle (sadece kendi odalarını göster)
         function loadRooms() {
             const roomsList = document.getElementById('roomsList');
             roomsList.innerHTML = '';
 
-            if (rooms.length === 0) {
+            const myRooms = rooms.filter(room => room.creator === currentUser || room.members.includes(currentUser));
+
+            if (myRooms.length === 0) {
                 roomsList.innerHTML = '<div class="no-rooms">Henüz oda yok. İlk odayı sen oluştur!</div>';
                 return;
             }
 
-            rooms.forEach(room => {
+            myRooms.forEach(room => {
                 const roomCard = document.createElement('div');
                 roomCard.className = 'room-card';
                 roomCard.onclick = () => joinRoom(room.id);
                 
-                // Sadece admin için sil butonu göster
-                const deleteButton = currentUser === ADMIN_USERNAME ? 
+                const deleteButton = currentUser === ADMIN_USERNAME || room.creator === currentUser ? 
                     `<button class="delete-room-btn" onclick="deleteRoom('${room.id}', event)">
                         <i class="fas fa-trash"></i>
                     </button>` : '';
                 
                 roomCard.innerHTML = `
                     ${deleteButton}
+                    <div class="room-code">${room.code}</div>
                     <div class="room-name">${room.name}</div>
                     <div class="room-desc">${room.description}</div>
                     <div class="room-meta">
@@ -997,7 +1137,6 @@
             document.getElementById('roomName').textContent = room.name;
             document.getElementById('roomMembers').textContent = `${room.members.length} üye`;
 
-            // Sohbet temizleme butonunu göster/gizle
             const clearChatBtn = document.getElementById('clearChatBtn');
             clearChatBtn.style.display = (room.creator === currentUser || currentUser === ADMIN_USERNAME) ? 'block' : 'none';
 
@@ -1087,12 +1226,6 @@
             
             showScreen('lobbyScreen');
         }
-
-        // Sayfa yüklendiğinde
-        window.addEventListener('load', function() {
-            console.log('Chat uygulaması hazır!');
-            console.log('Admin kullanıcısı:', ADMIN_USERNAME);
-        });
-</script>
-  </body>
+    </script>
+</body>
 </html>
